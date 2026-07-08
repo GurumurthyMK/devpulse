@@ -1,0 +1,453 @@
+DevPulse+
+
+Production-Grade Async Infrastructure Monitoring CLI
+
+Version: 0.1.0
+Author: [Guru]
+Goal: Build a production-quality asynchronous monitoring CLI to master modern Python development fundamentals.
+
+⸻
+1. Project Vision
+
+DevPulse+ is a command-line infrastructure monitoring tool that concurrently checks the health, availability, and performance of multiple services.
+
+The application should:
+
+* Monitor websites and APIs concurrently
+* Validate configuration files
+* Generate reports
+* Support environment-based configuration
+* Export data in multiple formats
+* Be packaged and executable as a professional CLI tool
+
+The primary objective is learning through implementation rather than feature completeness.
+
+⸻
+
+2. Learning Objectives
+
+By completing this project, the developer should be able to confidently use:
+
+Async Python
+
+* async/await
+* asyncio.gather
+* asyncio.create_task
+* asyncio.Semaphore
+* asyncio.Queue
+* asyncio.wait_for
+* task cancellation
+* async generators
+* async context managers
+
+Type Hints
+
+* Generic types
+* TypeAlias
+* Protocol
+* TypedDict
+* Literal
+* Optional
+* Callable
+* Self
+* Union operators
+
+Pydantic
+
+* BaseModel
+* BaseSettings
+* field_validator
+* model_validator
+* computed_field
+* field_serializer
+* nested models
+* custom validation
+
+Environment Management
+
+* .env files
+* multiple environments
+* secrets management
+* configuration validation
+
+uv Packaging
+
+* dependency management
+* lock files
+* scripts
+* packaging
+* executable CLI creation
+
+⸻
+
+3. Functional Requirements
+
+Service Monitoring
+
+The system must monitor:
+
+* HTTP websites
+* REST APIs
+* Internal services
+* Database endpoints (optional)
+
+Example:
+
+devpulse monitor config.yaml
+
+Output:
+
+Checking services...
+✓ github           120ms
+✓ auth-api          34ms
+✗ payments       timeout
+✓ postgres          15ms
+Summary:
+Healthy: 3
+Failed: 1
+
+⸻
+
+Configuration Management
+
+Input file:
+
+services:
+  - name: github
+    url: https://github.com
+    timeout: 5
+  - name: auth
+    url: https://api.example.com
+    timeout: 10
+
+Requirements:
+
+* validate input
+* detect invalid URLs
+* detect duplicate service names
+* enforce timeout limits
+
+⸻
+
+Report Generation
+
+Supported formats:
+
+--export json
+--export csv
+--export markdown
+
+Example:
+
+devpulse monitor config.yaml --export report.json
+
+⸻
+
+Statistics
+
+Generate:
+
+* average latency
+* maximum latency
+* minimum latency
+* success rate
+* failed services
+* monitoring duration
+
+⸻
+
+4. Non-Functional Requirements
+
+The system should:
+
+* support 100+ concurrent requests
+* limit concurrency using semaphores
+* recover from failures gracefully
+* support cancellation
+* provide structured logging
+* be fully type annotated
+* pass static type checking
+
+⸻
+
+5. Project Structure
+
+devpulse/
+├── pyproject.toml
+├── README.md
+├── .env
+├── .env.dev
+├── .env.prod
+├── configs/
+│
+├── src/
+│   └── devpulse/
+│       ├── cli/
+│       ├── config/
+│       ├── monitor/
+│       ├── models/
+│       ├── reports/
+│       ├── services/
+│       ├── utils/
+│       └── exceptions/
+│
+├── tests/
+│
+└── exports/
+
+⸻
+
+6. Pydantic Models
+
+ServiceConfig
+
+class ServiceConfig(BaseModel):
+    name: str
+    url: HttpUrl
+    timeout: int
+
+⸻
+
+HealthResult
+
+class HealthResult(BaseModel):
+    service: str
+    status_code: int | None
+    latency_ms: float | None
+    success: bool
+    error: str | None
+
+⸻
+
+MonitoringReport
+
+class MonitoringReport(BaseModel):
+    generated_at: datetime
+    duration: float
+    results: list[HealthResult]
+
+⸻
+
+7. Async Architecture
+
+Workflow
+
+Load config
+      ↓
+Validate config
+      ↓
+Create tasks
+      ↓
+Limit concurrency
+      ↓
+Execute requests
+      ↓
+Collect results
+      ↓
+Generate statistics
+      ↓
+Export report
+
+⸻
+
+Required Async Features
+
+Task Creation
+
+asyncio.create_task()
+
+Concurrent Execution
+
+asyncio.gather()
+
+Concurrency Limiting
+
+asyncio.Semaphore()
+
+Timeout Handling
+
+asyncio.wait_for()
+
+Cancellation
+
+task.cancel()
+
+Queue Processing
+
+asyncio.Queue()
+
+Async Iterators
+
+async for item in generator():
+
+Async Context Managers
+
+async with client:
+
+⸻
+
+8. Type System Requirements
+
+The project must include usage of:
+
+TypeAlias
+
+type ServiceId = str
+
+⸻
+
+Protocol
+
+class Exporter(Protocol):
+    def export(self, report: Report) -> None:
+        ...
+
+⸻
+
+TypedDict
+
+class Stats(TypedDict):
+    success_rate: float
+    average_latency: float
+
+⸻
+
+Generic Types
+
+class Repository[T]:
+    ...
+
+⸻
+
+Callable
+
+Callable[[HealthResult], bool]
+
+⸻
+
+9. Environment Configuration
+
+Required files:
+
+.env
+.env.dev
+.env.prod
+
+Example:
+
+MAX_CONCURRENT=20
+DEFAULT_TIMEOUT=5
+EXPORT_DIR=exports
+LOG_LEVEL=INFO
+
+Settings model:
+
+class Settings(BaseSettings):
+    ...
+
+⸻
+
+10. Packaging Requirements
+
+The application must support:
+
+uv sync
+uv add
+uv lock
+uv run
+
+Executable:
+
+devpulse monitor
+
+Required packaging:
+
+[project.scripts]
+devpulse = "devpulse.main:app"
+
+⸻
+
+11. Milestones
+
+Milestone 1
+
+* Initialize project
+* Configure uv
+* Create project structure
+
+⸻
+
+Milestone 2
+
+* Build configuration loader
+* Build Pydantic models
+
+⸻
+
+Milestone 3
+
+* Implement async monitoring
+
+⸻
+
+Milestone 4
+
+* Add concurrency control
+
+⸻
+
+Milestone 5
+
+* Add statistics engine
+
+⸻
+
+Milestone 6
+
+* Implement exporters
+
+⸻
+
+Milestone 7
+
+* Add logging and error handling
+
+⸻
+
+Milestone 8
+
+* Package application
+
+⸻
+
+12. Stretch Goals
+
+Optional features:
+
+* retry policies
+* circuit breakers
+* latency graphs
+* dashboard TUI
+* Prometheus export
+* webhook alerts
+* email alerts
+* SQLite history storage
+* cron scheduling
+* plugin system
+
+⸻
+
+Definition of Done
+
+The project is complete when:
+
+* all code is type annotated
+* all configuration is validated
+* all monitoring is asynchronous
+* concurrency limits work
+* cancellation works
+* exports work
+* environment loading works
+* packaging works
+* the tool can monitor at least 100 services concurrently
+* the application feels like a real product rather than an educational exercise
